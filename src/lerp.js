@@ -19,8 +19,6 @@ function lerpWeak(v0, v1, t) {
 }
 /**
  * lerpStrong: perform linear interpolation between two numbers.
- * TODO: write a strong spec — applicable everywhere lerp is used,
- *       including implementing interpolate.
  *
  * @param v0 starting value
  * @param v1 ending value
@@ -28,8 +26,7 @@ function lerpWeak(v0, v1, t) {
  * @returns  interpolated value
  */
 function lerpStrong(v0, v1, t) {
-    // TODO: implement
-    throw new Error('Not implemented');
+    return v0 + t * (v1 - v0);
 }
 /**
  * PS1 instructions: both implementations are exported for PS1 testing purposes only.
@@ -39,4 +36,4 @@ exports.forTestingOnly = { lerpWeak: lerpWeak, lerpStrong: lerpStrong };
  * lerp: perform linear interpolation between two numbers.
  * TODO: update this export to use lerpStrong once it is implemented.
  */
-exports.lerp = lerpWeak;
+exports.lerp = lerpStrong;

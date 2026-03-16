@@ -5,24 +5,37 @@
 import assert from 'node:assert';
 import { describe, it } from 'mocha';
 // TODO (problem 7c): import your toolbox functions here once you have written them.
-// import { yourFunction } from '../src/toolbox.js';
+import { generatesequence } from '../src/toolbox.js';
+import { assertApproxEqual } from '../src/utils.js';
 
 // ============================================================
 // Tests for toolbox functions
 // ============================================================
 //
 // Testing strategy:
-//   TODO (problem 7c): For each toolbox function, document your partitions
-//   and write test cases. Remember: the goal is to find bugs in YOUR
-//   toolbox functions, not in bezierPath or colors.ts.
-//
-//   Do NOT call bezierPath, lerpColor, etc. directly in these tests —
-//   your tests will be run against the staff implementation of those functions.
+//  partition on num:
+//    num = 2
+//    num > 2
+//  parition on upto:
+//      arbitrary upto numbers since behavior is same, we will check last element is equal to upto
 
-describe('toolbox', function () {
+describe('generateSequence', function () {
     // TODO (problem 7c): replace these stubs with real tests for your functions.
 
-    it('TODO: add tests for your toolbox functions', function () {
-        assert.ok(true, 'placeholder — replace with real tests');
+    it('tests num = 2 and upto = 1', function () {
+        const result = generatesequence(2, 1);
+        assert.strictEqual(result.length, 2);
+        assertApproxEqual(result[0], 0)
+        assert.strictEqual(result[result.length - 1], 1);
+    });
+    
+    it('tests num = 5 and upto = 1', function () {
+        const result = generatesequence(5, 1);
+        assert.strictEqual(result.length, 5);
+        assertApproxEqual(result[0], 0)
+        assertApproxEqual(result[1], 0.25);
+        assertApproxEqual(result[2], 0.5);
+        assertApproxEqual(result[3], 0.75)
+        assert.strictEqual(result[result.length - 1], 1);
     });
 });

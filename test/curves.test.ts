@@ -51,6 +51,7 @@ describe('bezierInterpolate', function () {
     it('covers cubic curve at t=1/3 from handout example', function () {
         // Control points: (0,9), (10,-6), (20,16), (30,0)
         // t=1/3 → approximately (10, 3.56)
+        //v0 + t(v1 - v0)
         const pts: Point[] = [
             { x: 0, y: 9 }, { x: 10, y: -6 }, { x: 20, y: 16 }, { x: 30, y: 0 },
         ];
@@ -65,30 +66,111 @@ describe('bezierInterpolate', function () {
 // ============================================================
 //
 // Testing strategy:
-//   TODO (problem 5g): partition the inputs after you have written your
-//   stronger spec. Document your strategy here.
-//   Suggested partitions (will depend on your spec):
-//     - renameMe = undefined
-//     - renameMe = 0 (or some integer), renameMe > 0
-//     - identity easing vs non-trivial easing
-//     - first point in result = P_0, last = P_n
-//     - length of result
+//   partition on controlPoints:
+//      linear -done
+//      quartic - done
+//  parition on easing:
+//      linear - done
+//      quadratic
+//      trig
+//  partition on t:
+//      t undefined - tick
+//      t of all 0's - tick
+//      t of all 1's - tick
+//      t consists of values between 0 and 1 - tick
+//      t length = 1 - done
+//      t length > 1 - done
+// v0 + t(v1 - v0)
 
 describe('bezierPath', function () {
-    // TODO (problem 5g): write your own tests based on your spec.
-
     it('covers result starts at P_0 and ends at P_n for identity easing', function () {
         const pts: Point[] = [
             { x: 0, y: 9 }, { x: 10, y: -6 }, { x: 20, y: 16 }, { x: 30, y: 0 },
         ];
         const identity = (t: number): number => t;
-        // TODO: update the third argument once you have renamed/typed it
+        const t:number[] = [0, 0.2, 0.4, 0.6, 0.8 , 1.0]; //kept it as a reference this is the t, we will use if its undefined
         const path = bezierPath(pts, identity, undefined);
-        // First point should equal P_0
-        assertApproxEqual(path[0]!.x, 0);
-        assertApproxEqual(path[0]!.y, 9);
-        // Last point should equal P_n
-        assertApproxEqual(path[path.length - 1]!.x, 30);
-        assertApproxEqual(path[path.length - 1]!.y, 0);
+        assertApproxEqual(path[0].x, 0);
+        assertApproxEqual(path[0].y, 9);
+        assertApproxEqual(path[1].x, 6);
+        assertApproxEqual(path[1].y, 3.84);
+        assertApproxEqual(path[2].x, 12);
+        assertApproxEqual(path[2].y, 3.96);
+        assertApproxEqual(path[3].x, 18);
+        assertApproxEqual(path[3].y, 5.76);
+        assertApproxEqual(path[4].x, 24);
+        assertApproxEqual(path[4].y, 5.64);
+        assertApproxEqual(path[path.length - 1].x, 30);
+        assertApproxEqual(path[path.length - 1].y, 0);
     });
+
+    it('covers linear points with all t = 0s, and t length = 1', function(){
+        const pts: Point[] = [
+            {x : 0 , y: 9}, {x: 10, y: -6}
+        ];
+        const identity = (t: number): number => t;
+        const t:number[] = [0];
+        const path = bezierPath(pts, identity, t);
+        assert.strictEqual(path.length, 1);
+        assertApproxEqual(path[0].x, 0);
+        assertApproxEqual(path[0].y, 9);
+    });
+
+     it('covers linear points with all t = 1s, and t length = 1', function(){
+        const pts: Point[] = [
+            {x : 0 , y: 9}, {x: 10, y: -6}
+        ];
+        const identity = (t: number): number => t;
+        const t:number[] = [1];
+        const path = bezierPath(pts, identity, t);
+        assert.strictEqual(path.length, 1);
+        assertApproxEqual(path[0].x, 10);
+        assertApproxEqual(path[0].y, -6);
+    });
+
+   it('covers result starts at P_0 and ends at P_n for identity easing (trig)', function () {
+    const pts: Point[] = [
+        { x: 0, y: 9 }, { x: 10, y: -6 }, { x: 20, y: 16 }, { x: 30, y: 0 },
+    ];
+    const trig = (t: number): number => Math.sin(t);
+    const t: number[] = [0, 0.2, 0.4, 0.6, 0.8, 0.9];
+    const path = bezierPath(pts, trig, t);
+    assert.strictEqual(path.length, 6);
+    assertApproxEqual(path[0].x, 0);
+    assertApproxEqual(path[0].y, 9);
+    assertApproxEqual(path[1].x, 5.9601);
+    assertApproxEqual(path[1].y, 3.8529);
+    assertApproxEqual(path[2].x, 11.6826);
+    assertApproxEqual(path[2].y, 3.8799);
+    assertApproxEqual(path[3].x, 16.9393);
+    assertApproxEqual(path[3].y, 5.4787);
+    assertApproxEqual(path[4].x, 21.5207);
+    assertApproxEqual(path[4].y, 6.1532);
+    assertApproxEqual(path[5].x, 23.4998);
+    assertApproxEqual(path[5].y, 5.8112);
+});
+
+it('covers result starts at P_0 and ends at P_n for identity easing (quad)', function () {
+    const pts: Point[] = [
+        { x: 0, y: 9 }, { x: 10, y: -6 }, { x: 20, y: 16 }, { x: 30, y: 0 },
+    ];
+    const quad = (t: number): number => t ** 2;
+    const t: number[] = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
+    const path = bezierPath(pts, quad, t);
+    assert.strictEqual(path.length, 6);
+    assertApproxEqual(path[0].x, 0);
+    assertApproxEqual(path[0].y, 9);
+    assertApproxEqual(path[1].x, 1.2);
+    assertApproxEqual(path[1].y, 7.3728);
+    assertApproxEqual(path[2].x, 4.8);
+    assertApproxEqual(path[2].y, 4.3344);
+    assertApproxEqual(path[3].x, 10.8);
+    assertApproxEqual(path[3].y, 3.6864);
+    assertApproxEqual(path[4].x, 19.2);
+    assertApproxEqual(path[4].y, 6.0048);
+    assertApproxEqual(path[5].x, 30);
+    assertApproxEqual(path[5].y, 0);
+});
+
+
 });

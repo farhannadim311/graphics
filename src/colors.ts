@@ -81,12 +81,7 @@ export function fillGradient(colors: Map<number, Color>): number {
     return count;
 }
 
-const colors: Map<number, Color> = new Map([
-            [0, [0, 0, 252]],
-            [3, [0, 126, 0]],
-            [5, [254, 0, 0]],
-        ]);
-fillGradient(colors);
+
 
 /**
  * Produce a palette of RGB colors that have the same saturation and lightness

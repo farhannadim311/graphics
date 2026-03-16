@@ -6,6 +6,7 @@
 /**
  * A point on the Cartesian plane.
  */
+import {lerp} from './lerp.js'
 export type Point = { x: number; y: number };
 
 /**
@@ -22,8 +23,22 @@ export type Point = { x: number; y: number };
  * @throws              Error if and only if controlPoints is empty
  */
 export function bezierInterpolate(controlPoints: Point[], t: number): Point {
-    // TODO: implement (hint: De Casteljau's algorithm is a natural recursive approach)
-    throw new Error('Not implemented');
+    if(controlPoints.length === 0){
+        throw new Error("Control point cannot be empty");
+    }
+    if(controlPoints.length === 1){
+        return controlPoints[0];
+    }
+    else{
+        let intermediate_control_points: Point[] = [];
+        for(let i = 0; i < controlPoints.length -1; i++){
+            let x = lerp(controlPoints[i].x , controlPoints[i + 1].x, t);
+            let y = lerp(controlPoints[i].y, controlPoints[i + 1].y, t);
+            let point: Point = {x,y};
+            intermediate_control_points.push(point);
+        }
+        return bezierInterpolate(intermediate_control_points, t);
+    }
 }
 
 /**
@@ -50,6 +65,13 @@ export function bezierPath(
     easing: (ti: number) => number,
     t: number[] | undefined,
 ): Point[] {
-    // TODO: implement using bezierInterpolate as a helper
-    throw new Error('Not implemented');
+    let resultPath: Point[] = [];
+    if(t === undefined){
+        t = [0, 0.2, 0.4, 0.6, 0.8 , 1.0];
+    }
+    for (const value of t){
+        resultPath.push(bezierInterpolate(controlPoints, easing(value)));
+    }
+    return resultPath;
+
 }
